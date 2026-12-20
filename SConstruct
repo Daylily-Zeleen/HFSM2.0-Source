@@ -4,7 +4,7 @@ import sys
 
 
 # from build import generate_singleton_helper
-env = SConscript("gdextension_dependencies/godot-cpp/SConstruct")
+env = SConscript("gdextension_dependencies/godot-cpp/SConstruct", {"custom_api_file": "./gdextension_dependencies/extension_api.4.3.dev.json"})
 
 lib_name = "libhfsm2"
 

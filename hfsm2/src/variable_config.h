@@ -48,8 +48,6 @@ class VariableConfig : public Resource {
 protected:
 	static void _bind_methods();
 
-	_TO_STRING()
-
 public:
 	bool _set(const StringName &p_name, const Variant &p_property);
 	bool _get(const StringName &p_name, Variant &r_property) const;

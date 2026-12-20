@@ -131,7 +131,7 @@ void EditorPropertyVariableConfig::VariableConfigSelector::GD_(set_create_option
 	for (size_t i = 0; i < variable_list.size(); i++) {
 		Ref<VariableConfig> vc = variable_list[i];
 		if (to_compare.is_valid() &&
-				(to_compare == vc || to_compare->get_type() != vc->get_type())) {
+			(to_compare == vc || to_compare->get_type() != vc->get_type())) {
 			continue;
 		}
 		edit_menu->add_item(
@@ -240,11 +240,11 @@ bool HFSMInspectorPlugin::can_handle_internal(Object *p_object) const {
 }
 
 bool HFSMInspectorPlugin::parse_property_internal(Object *p_object, Variant::Type p_type, const String &p_name, PropertyHint p_hint_type,
-		const String &p_hint_string, BitField<PropertyUsageFlags> p_usage_flags, bool p_wide) {
+												  const String &p_hint_string, BitField<PropertyUsageFlags> p_usage_flags, bool p_wide) {
 	if (auto vec = cast_to<VariableExpressionConfig>(p_object)) {
 		if (auto hfsm = HFSMEditorPlugin::get_singleton()->get_hfsm_editor()->get_editing_hfsm()) {
 			if ((p_name == "variable_config") ||
-					(p_name == "value" && vec->is_variable_as_value() && vec->get_variable_config().is_valid())) {
+				(p_name == "value" && vec->is_variable_as_value() && vec->get_variable_config().is_valid())) {
 				auto editor = memnew(EditorPropertyVariableConfig(hfsm, p_name == "value" ? vec->get_variable_config() : nullptr));
 				add_property_editor(p_name, editor);
 				return true;

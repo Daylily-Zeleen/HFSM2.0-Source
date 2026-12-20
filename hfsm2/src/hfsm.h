@@ -32,11 +32,9 @@
 #ifdef GDEXTENSION_BUILD
 #include <godot_cpp/classes/animation_player.hpp>
 #include <godot_cpp/templates/local_vector.hpp>
-#include <godot_cpp/templates/vmap.hpp>
 
 using namespace godot;
 #else
-#include <core/templates/vmap.h>
 #include <scene/animation/animation_player.h>
 #include <core/templates/local_vector.hpp>
 
@@ -66,7 +64,6 @@ protected:
 	static void _bind_methods();
 	void _notification(int p_what);
 
-	_TO_STRING()
 public:
 	HFSM();
 	~HFSM() override;
@@ -161,7 +158,7 @@ private:
 
 	FSM *root_fsm = nullptr;
 	Vector<Ref<Variable>> trigger_list;
-	VMap<StringName, Ref<Variable>> variable_blackboard;
+	Dictionary variable_blackboard; // <StringName, Ref<Variable>>
 
 	LocalVector<FSM *> *active_fsm_list = nullptr;
 

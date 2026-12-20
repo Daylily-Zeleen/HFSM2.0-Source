@@ -30,6 +30,7 @@
 #pragma once
 
 #ifdef GDEXTENSION_BUILD
+#include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/editor_inspector_plugin.hpp>
 #include <godot_cpp/classes/editor_plugin.hpp>
 #include <godot_cpp/classes/editor_property.hpp>

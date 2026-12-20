@@ -50,8 +50,6 @@ class FSMConfig : public Resource {
 protected:
 	static void _bind_methods();
 
-	_TO_STRING()
-
 public:
 	FSM *create_fsm(class HFSM *p_hfsm);
 

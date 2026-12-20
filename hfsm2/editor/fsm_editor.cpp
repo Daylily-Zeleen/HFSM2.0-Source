@@ -300,7 +300,7 @@ TypedArray<TransitionConfig> FSMEditor::try_select_transitions_at_pos(const Vect
 		Vector2 scaled_to_pos = scaled_line[1];
 		// 取 转换线 的垂直方向, 以 鼠标
 		// 双击点为基准，向两边延申，取得测试线段的两端点
-		auto vertical_ab_extent = scaled_from_pos.direction_to(scaled_to_pos).rotated(Math_PI * 0.5f) * TRANSITION_SELECT_EXTENT;
+		auto vertical_ab_extent = scaled_from_pos.direction_to(scaled_to_pos).rotated(Math::PI * 0.5f) * TRANSITION_SELECT_EXTENT;
 		auto test_segment_p1 = (p_pos / graph_zoom + vertical_ab_extent) * graph_zoom;
 		auto test_segment_p2 = (p_pos / graph_zoom - vertical_ab_extent) * graph_zoom;
 		// 测试线段于转换线是否相交
@@ -1272,14 +1272,14 @@ void FSMEditor::_draw_layer_draw() {
 		auto char_high = test_char_size.y;
 
 		// auto char_width = test_char_size.x;
-		if (angle <= Math_PI * 0.5f && angle > -Math_PI * 0.5f) {
+		if (angle <= Math::PI * 0.5f && angle > -Math::PI * 0.5f) {
 			// 上方正向显示
 			top = (line_count * char_high) * Vector2(0, -1);
 			draw_layer->draw_set_transform(center_pos, angle, clamped_scale);
 		} else {
 			// 上方反向显示
 			top = (CLAMP(line_count - 1, 1.2, line_count) * char_high) * Vector2(0, 1);
-			draw_layer->draw_set_transform(center_pos, angle + Math_PI, clamped_scale);
+			draw_layer->draw_set_transform(center_pos, angle + Math::PI, clamped_scale);
 		}
 
 		for (auto i = 0; i < line_count; i++) {
@@ -1792,8 +1792,8 @@ String FSMEditor::get_variable_expression_config_valid_and_text(const Ref<Variab
 	}
 }
 
-List<String> FSMEditor::get_transition_config_valid_and_texts(const Ref<TransitionConfig> &p_transition_config, TransitionConfigValidLevel &r_valid) const {
-	List<String> ret;
+LocalVector<String> FSMEditor::get_transition_config_valid_and_texts(const Ref<TransitionConfig> &p_transition_config, TransitionConfigValidLevel &r_valid) const {
+	LocalVector<String> ret;
 	r_valid = TRANSITION_CONFIG_VALID_LEVEL_ERROR;
 
 	switch (p_transition_config->get_type()) {

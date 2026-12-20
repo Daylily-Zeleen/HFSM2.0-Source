@@ -60,8 +60,6 @@ class TransitionConfig : public Resource {
 protected:
 	static void _bind_methods();
 
-	_TO_STRING()
-
 public:
 	enum TransitionType : uint8_t {
 		TRANSITION_TYPE_AUTO,

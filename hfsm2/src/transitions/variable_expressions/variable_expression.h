@@ -29,6 +29,7 @@
 
 #pragma once
 
+#include <godot_cpp/classes/ref.hpp>
 #include "../../variable.h"
 
 namespace HFSM2 {

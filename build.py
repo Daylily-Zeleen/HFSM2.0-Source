@@ -42,13 +42,15 @@ def main():
     if not custom_api_file_defined:
         args += " custom_api_file=gdextension_dependencies/extension_api.4.3.dev.json"
 
+    args += " build_profile=./build_profile.json"
+
     bin_dir = "./bin"
     # Remove all last build files.
     if os.path.exists(bin_dir):
         for f in os.listdir(bin_dir):
             os.remove(path_join(bin_dir, f))
 
-    # Buiild.
+    # Build.
     if debug_and_relaese:
         command = "scons " + args + " target=template_debug"
         print("Building debug version: ", command)

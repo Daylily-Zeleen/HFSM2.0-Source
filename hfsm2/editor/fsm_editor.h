@@ -153,7 +153,7 @@ private:
 	void _debug_tween_activity(float p_activity, const StringName &p_from, const StringName &p_to);
 	// ======== 检查 ==========
 	String get_variable_expression_config_valid_and_text(const Ref<class VariableExpressionConfig> &p_ver, TransitionConfigValidLevel &r_valid) const;
-	List<String> get_transition_config_valid_and_texts(const Ref<TransitionConfig> &p_transition_config, TransitionConfigValidLevel &r_valid) const;
+	LocalVector<String> get_transition_config_valid_and_texts(const Ref<TransitionConfig> &p_transition_config, TransitionConfigValidLevel &r_valid) const;
 	// ==================
 	String str_localize(const String &p_en_key) const;
 

@@ -69,7 +69,6 @@ protected:
 	virtual void physics_update(real_t p_delta);
 	virtual void exit();
 
-	_TO_STRING()
 public:
 	enum StateType {
 		STATE_TYPE_NORMAL,

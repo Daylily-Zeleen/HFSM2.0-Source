@@ -34,7 +34,6 @@
 #include "transition_config.h"
 #include "transitions/transition_base.h"
 #include "variable_config.h"
-#include <godot_cpp/templates/vmap.hpp>
 
 #include "hfsm_global.h"
 
@@ -187,7 +186,7 @@ FSM *FSMConfig::create_fsm(HFSM *p_hfsm) {
 	ret->fsm_update_queue.push_back(ret);
 
 	// 构造状态列表
-	VMap<Ref<StateConfig>, Ref<State>> state_config2state;
+	HashMap<Ref<StateConfig>, Ref<State>> state_config2state;
 	for (size_t i = 0; i < state_config_list.size(); i++) {
 		Ref<StateConfig> state_config = state_config_list[i];
 

@@ -135,7 +135,7 @@ void HFSM::_bind_methods() {
 	//  信号
 	const auto PropertyInfoState = [](const String &p_name = "state") {
 		return PropertyInfo(Variant::OBJECT, p_name, PROPERTY_HINT_NONE, "",
-				PROPERTY_USAGE_DEFAULT, State::get_class_static());
+							PROPERTY_USAGE_DEFAULT, State::get_class_static());
 	};
 	ADD_SIGNAL(MethodInfo("updated", PropertyInfoState(), PropertyInfo(Variant::FLOAT, "delta")));
 	ADD_SIGNAL(MethodInfo("physic_updated", PropertyInfoState(), PropertyInfo(Variant::FLOAT, "delta")));
@@ -191,27 +191,22 @@ Ref<Variable> HFSM::get_var(const StringName &p_variable_name) {
 
 TypedArray<Variable> HFSM::get_vars() {
 	TypedArray<Variable> ret;
-	ret.resize(variable_blackboard.size());
-	auto arr = variable_blackboard.get_array();
-	for (auto i = 0; i < ret.size(); i++) {
-		ret[i] = arr[i].value;
-	}
+	ret.assign(variable_blackboard.values());
 	return ret;
 }
 
 Variant HFSM::get_var_value(const StringName &p_variable_name) { return get_var(p_variable_name)->get_value(); }
 Dictionary HFSM::get_vars_value() {
 	Dictionary ret;
-	auto arr = variable_blackboard.get_array();
-	for (size_t i = 0; i < variable_blackboard.size(); i++) {
-		ret[arr[i].key] = arr[i].value->get_value();
+	for (const Ref<Variable> &v : variable_blackboard.values()) {
+		ret[v->get_variable_name()] = v->get_value();
 	}
 	return ret;
 }
 
 #define _SET_VAR(p_name, p_value)                    \
 	ERR_FAIL_COND(!variable_blackboard.has(p_name)); \
-	variable_blackboard[p_name]->set_value(p_value);
+	Ref<Variable>(variable_blackboard[p_name])->set_value(p_value);
 
 void HFSM::set_var(const StringName &p_variable_name, const Variant &p_value) {
 	_SET_VAR(p_variable_name, p_value);
@@ -264,9 +259,7 @@ bool HFSM::rebuild_hfsm() {
 
 	// Clear Variables
 	trigger_list.clear();
-	while (!variable_blackboard.is_empty()) {
-		variable_blackboard.erase(variable_blackboard.getk(variable_blackboard.size() - 1));
-	}
+	variable_blackboard.clear();
 
 	// Create variables.
 	auto variable_config_list = root_fsm_config->get_variable_config_list();
@@ -274,7 +267,7 @@ bool HFSM::rebuild_hfsm() {
 		Ref<VariableConfig> vc = variable_config_list[i];
 		auto var = vc->create_variable();
 
-		variable_blackboard.insert(var->get_variable_name(), var);
+		variable_blackboard[var->get_variable_name()] = var;
 
 		if (var->is_trigger()) {
 			trigger_list.push_back(var);
@@ -326,7 +319,7 @@ void HFSM::_notification(int p_what) {
 			}
 
 			process_internal(get_process_delta_time(),
-					update_type == UPDATE_TYPE_IDLE);
+							 update_type == UPDATE_TYPE_IDLE);
 		} break;
 		case NOTIFICATION_INTERNAL_PHYSICS_PROCESS: {
 			if (!is_active()) {
@@ -334,8 +327,8 @@ void HFSM::_notification(int p_what) {
 			}
 
 			physics_process_internal(get_physics_process_delta_time(),
-					update_type == UPDATE_TYPE_PHYSICS ||
-							update_type == UPDATE_TYPE_IDLE_AND_PHYSICS);
+									 update_type == UPDATE_TYPE_PHYSICS ||
+											 update_type == UPDATE_TYPE_IDLE_AND_PHYSICS);
 		} break;
 #if defined(DEBUG_ENABLED) && defined(TOOLS_ENABLED)
 		case NOTIFICATION_ENTER_TREE: {

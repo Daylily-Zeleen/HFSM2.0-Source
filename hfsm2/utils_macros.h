@@ -52,12 +52,7 @@
 
 // ==== String ====
 #ifdef GDEXTENSION_BUILD
-#define _TO_STRING() \
-	::godot::String _to_string() const { return vformat("<%s#%d>", get_class_static(), get_instance_id()); }
-
 #define SNAME(m_arg) ([]() -> const StringName & { static StringName sname = StringName(m_arg); return sname; })()
-#else // GDEXTENSION_BUILD
-#define _TO_STRING() // Godot module no need to override _to_string()
 #endif // GDEXTENSION_BUILD
 
 // Type safe macros.
@@ -66,8 +61,10 @@
 #define _DECLTYPE_PTR_MEMBER(t_prefix, m_obj_ptr, m_member) \
 	using t_prefix##m_member = decltype(&std::remove_pointer_t<decltype(m_obj_ptr)>::m_member)
 
-#define DECLTYPE_METHOD_RETURN_TYPE(m_obj_ptr, m_method, ...) \
-	{ using t_prefix##m_method##_r = decltype(m_obj_ptr->m_method(__VA_ARGS__)); }
+#define DECLTYPE_METHOD_RETURN_TYPE(m_obj_ptr, m_method, ...)                      \
+	{                                                                              \
+		using t_prefix##m_method##_r = decltype(m_obj_ptr->m_method(__VA_ARGS__)); \
+	}
 
 #define NAMEOF(m_obj_ptr, m_property)                     \
 	[m_obj_ptr]() {                                       \
@@ -76,11 +73,15 @@
 	}()
 
 #define GDBIND_METHOD_DIFF(m_method_name, m_method, ...)   \
-	{ using TM_##m_method = decltype(&T_BIND::m_method); } \
+	{                                                      \
+		using TM_##m_method = decltype(&T_BIND::m_method); \
+	}                                                      \
 	ClassDB::bind_method(D_METHOD(m_method_name, ##__VA_ARGS__), &T_BIND::m_method)
 
 #define GDBIND_METHOD(m_method, ...)                       \
-	{ using TM_##m_method = decltype(&T_BIND::m_method); } \
+	{                                                      \
+		using TM_##m_method = decltype(&T_BIND::m_method); \
+	}                                                      \
 	ClassDB::bind_method(D_METHOD(#m_method, ##__VA_ARGS__), &T_BIND::m_method)
 
 #define GDBIND_SETGET_BOOL(m_property)                   \
@@ -138,8 +139,10 @@
 #define GDBIND_CALLBACK(m_method, ...) GDBIND_METHOD(m_method, ##__VA_ARGS__)
 #else // GDEXTENSION_BUILD
 #define CALLABLE(m_obj_ptr, m_method) callable_mp(m_obj_ptr, &std::remove_pointer_t<decltype(m_obj_ptr)>::m_method)
-#define GDBIND_CALLBACK(m_method, ...) \
-	{ using TM_##m_method = decltype(&T_BIND::m_method); }
+#define GDBIND_CALLBACK(m_method, ...)                     \
+	{                                                      \
+		using TM_##m_method = decltype(&T_BIND::m_method); \
+	}
 #endif // GDEXTENSION_BUILD
 
 #else //  IDE_TYPE_SAFE
@@ -180,23 +183,23 @@
 #define GDADD_PROPERTY_ORIGIN(m_variant_type, m_property, ...)                                                          \
 	GDBIND_SETGET(m_property);                                                                                          \
 	godot::ClassDB::add_property(get_class_static(), PropertyInfo(Variant::m_variant_type, #m_property, ##__VA_ARGS__), \
-			"set_" #m_property, "get_" #m_property)
+								 "set_" #m_property, "get_" #m_property)
 
 #define GDADD_PROPERTY_BOOL(m_property, ...)                                                                  \
 	GDBIND_SETGET_BOOL(m_property);                                                                           \
 	godot::ClassDB::add_property(get_class_static(), PropertyInfo(Variant::BOOL, #m_property, ##__VA_ARGS__), \
-			"set_" #m_property, "is_" #m_property)
+								 "set_" #m_property, "is_" #m_property)
 
 #else // GDEXTENSION_BUILD
 #define GDADD_PROPERTY_ORIGIN(m_variant_type, m_property, ...)                                                     \
 	GDBIND_SETGET(m_property);                                                                                     \
 	::ClassDB::add_property(get_class_static(), PropertyInfo(Variant::m_variant_type, #m_property, ##__VA_ARGS__), \
-			"set_" #m_property, "get_" #m_property)
+							"set_" #m_property, "get_" #m_property)
 
 #define GDADD_PROPERTY_BOOL(m_property, ...)                                                             \
 	GDBIND_SETGET_BOOL(m_property);                                                                      \
 	::ClassDB::add_property(get_class_static(), PropertyInfo(Variant::BOOL, #m_property, ##__VA_ARGS__), \
-			"set_" #m_property, "is_" #m_property)
+							"set_" #m_property, "is_" #m_property)
 
 #endif // GDEXTENSION_BUILD
 
@@ -204,11 +207,11 @@
 
 #define GDADD_PROPERTY_RESOURCE(m_property, ...)                             \
 	GDADD_PROPERTY(Variant::OBJECT, m_property, PROPERTY_HINT_RESOURCE_TYPE, \
-			std::remove_pointer_t<decltype(m_property.ptr())>::get_class_static(), ##__VA_ARGS__)
+				   std::remove_pointer_t<decltype(m_property.ptr())>::get_class_static(), ##__VA_ARGS__)
 
 #define GDADD_PROPERTY_TYPED_ARRAY(m_property, m_class, ...)              \
 	GDADD_PROPERTY(Variant::ARRAY, m_property, PROPERTY_HINT_TYPE_STRING, \
-			vformat("%d/%d:%s", Variant::OBJECT, PROPERTY_HINT_RESOURCE_TYPE, m_class::get_class_static()), ##__VA_ARGS__)
+				   vformat("%d/%d:%s", Variant::OBJECT, PROPERTY_HINT_RESOURCE_TYPE, m_class::get_class_static()), ##__VA_ARGS__)
 
 // Dynamic bind
 #include <type_traits>
@@ -239,9 +242,9 @@ static T _convert_to(const Var &p_var) {
 #define _PUSH_PROP_ORIGIN(m_list_id, m_typ, m_prop, ...) m_list_id->push_back(PropertyInfo(Variant::m_typ, TNAMEOF(m_prop), ##__VA_ARGS__))
 #define _PUSH_PROP(m_typ, m_prop, ...) _PUSH_PROP_ORIGIN(p_list, m_typ, m_prop, ##__VA_ARGS__)
 #define _PUSH_PROP_RESOURCE(m_prop, ...) _PUSH_PROP_ORIGIN(p_list, OBJECT, m_prop, PROPERTY_HINT_RESOURCE_TYPE, \
-		std::remove_pointer_t<decltype(m_prop.ptr())>::get_class_static(), ##__VA_ARGS__)
+														   std::remove_pointer_t<decltype(m_prop.ptr())>::get_class_static(), ##__VA_ARGS__)
 #define _PUSH_PROP_TYPED_ARRAY(m_prop, m_class, ...) _PUSH_PROP_ORIGIN(p_list, ARRAY, m_prop, PROPERTY_HINT_TYPE_STRING, \
-		vformat("%d/%d:%s", Variant::OBJECT, PROPERTY_HINT_RESOURCE_TYPE, m_class::get_class_static()), ##__VA_ARGS__)
+																	   vformat("%d/%d:%s", Variant::OBJECT, PROPERTY_HINT_RESOURCE_TYPE, m_class::get_class_static()), ##__VA_ARGS__)
 
 // UNDO REDO
 #define CREATE_ACTION(m_action_name) auto undo_redo = []() {              \

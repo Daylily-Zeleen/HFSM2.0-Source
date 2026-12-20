@@ -42,7 +42,6 @@
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/image_texture.hpp>
 #include <godot_cpp/classes/script.hpp>
-#include <godot_cpp/classes/spin_box.hpp>
 
 #else
 #include <core/os/time.h>
