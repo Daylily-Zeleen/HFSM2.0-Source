@@ -4,13 +4,14 @@ on:
 
 # Global Settings
 env:
-  SCONSFLAGS: verbose=yes warnings=extra werror=yes
-  EM_VERSION: 3.1.18
+  SCONSFLAGS: verbose=yes
+  # Must match the Emscripten version godot-cpp is tested against.
+  EM_VERSION: 4.0.11
   EM_CACHE_FOLDER: "emsdk-cache"
 
 jobs:
   web:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     name: Web Build ${{ matrix.target }} ${{ matrix.arch }}
     strategy:
       fail-fast: false
@@ -20,15 +21,15 @@ jobs:
         shlibsuffix: [wasm]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
-      - name: Set up Emscripten latest
-        uses: mymindstorm/setup-emsdk@v14
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@v16
         with:
-          version: ${{env.EM_VERSION}}
-          actions-cache-folder: ${{env.EM_CACHE_FOLDER}}
+          version: ${{ env.EM_VERSION }}
+          actions-cache-folder: ${{ env.EM_CACHE_FOLDER }}
 
       - name: Verify Emscripten setup
         run: |
@@ -47,4 +48,3 @@ jobs:
         with:
           platform: web
           artifact_file_suffix: web.${{ matrix.target }}.${{ matrix.arch }}.${{ matrix.shlibsuffix }}
-

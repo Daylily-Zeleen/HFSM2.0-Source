@@ -37,7 +37,7 @@ jobs:
     needs: [android-build, ios-build, linux-build, macos-build, windows-build, web-build]
     steps:
       - name: Checkout project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
             submodules: false
 
@@ -46,7 +46,7 @@ jobs:
           echo BUILD_VERSION=$(head -n 1 ./version) >> $GITHUB_ENV
 
       - name: Merge Artifacts to all in one
-        uses: actions/upload-artifact/merge@v4
+        uses: actions/upload-artifact/merge@v7
         with:
             name: HFSM2-${{ env.BUILD_VERSION }}
             pattern: HFSM2-*

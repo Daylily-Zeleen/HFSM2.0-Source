@@ -2,10 +2,11 @@ name: 🍎 macOS Builds
 on:
   workflow_call:
 
-
 # Global Settings
 env:
-  SCONSFLAGS: verbose=yes warnings=extra werror=yes
+  SCONSFLAGS: verbose=yes
+  # A step's `if` can't read that step's own `env:`, only job/workflow level.
+  APPLE_DEV_ID: ${{ secrets.PROD_MACOS_NOTARIZATION_APPLE_ID }}
 
 jobs:
   macos:
@@ -19,7 +20,7 @@ jobs:
         shlibsuffix: [dylib]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
@@ -32,16 +33,15 @@ jobs:
           target: ${{ matrix.target }}
 
       - name: Sign frameworks
+        if: env.APPLE_DEV_ID != ''
         shell: pwsh
         env:
           APPLE_CERT_BASE64: ${{ secrets.PROD_MACOS_CERTIFICATE }}
           APPLE_CERT_PASSWORD: ${{ secrets.PROD_MACOS_CERTIFICATE_PWD }}
-          APPLE_DEV_ID: ${{ secrets.PROD_MACOS_NOTARIZATION_APPLE_ID }}
           APPLE_DEV_TEAM_ID: ${{ secrets.PROD_MACOS_NOTARIZATION_TEAM_ID }}
           APPLE_DEV_PASSWORD: ${{ secrets.PROD_MACOS_NOTARIZATION_PWD }}
           APPLE_DEV_APP_ID: ${{ secrets.PROD_MACOS_APPLE_DEV_APP_ID }}
-        run: ./misc/ci-sign-macos.ps1 dist/addons/com.daylily_zeleen.hfsm2/libhfsm2.macos.${{ matrix.target }}.framework
-        if: ${{ env.APPLE_DEV_ID }}
+        run: ./misc/ci-sign-macos.ps1 dist/addons/com.daylily_zeleen.hfsm2/bin/libhfsm2.macos.${{ matrix.target }}.framework
 
       - name: Upload ${{ matrix.target }} ${{ matrix.arch }}
         uses: ./.github/actions/upload

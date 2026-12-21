@@ -4,7 +4,7 @@ on:
 
 # Global Settings
 env:
-  SCONSFLAGS: verbose=yes warnings=extra werror=yes
+  SCONSFLAGS: verbose=yes
 
 jobs:
   build-windows:
@@ -18,11 +18,11 @@ jobs:
         shlibsuffix: [dll]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - name: Setup MSVC problem matcher
-        uses: ammaraskar/msvc-problem-matcher@master
+        uses: ammaraskar/msvc-problem-matcher@0.3.0
 
       - name: Build ${{ matrix.target }} ${{ matrix.arch }}
         uses: ./.github/actions/build

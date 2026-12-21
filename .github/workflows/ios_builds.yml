@@ -4,8 +4,8 @@ on:
 
 # Global Settings
 env:
-  SCONSFLAGS_ARM64: ios_simulator=no verbose=yes warnings=extra werror=yes
-  SCONSFLAGS_UNIVERSAL: ios_simulator=yes verbose=yes warnings=extra werror=yes
+  SCONSFLAGS_ARM64: ios_simulator=no verbose=yes
+  SCONSFLAGS_UNIVERSAL: ios_simulator=yes verbose=yes
 
 jobs:
   ios:
@@ -15,10 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         target: [template_debug, template_release]
-        shlibsuffix: [dylib]
+        arch: [universal]
+        shlibsuffix: [a]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 

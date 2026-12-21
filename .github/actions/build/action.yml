@@ -14,12 +14,15 @@ inputs:
   sconsflags:
     required: true
     description: Extra flags
+  ndk_version:
+    default: ''
+    description: Exact Android NDK revision, required by godot-cpp for android.
 
 runs:
   using: composite
   steps:
     - name: Cache .scons_cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ${{ github.workspace }}/.scons-cache/
@@ -27,22 +30,21 @@ runs:
         key: ${{ inputs.platform }}_${{ inputs.arch }}_${{ inputs.target }}_cache
     - name: Setup python and scons
       uses: ./.github/actions/deps
-    # - name: Lint
-    #   shell: sh
-    #   run:
-    #     ./misc/clang-format.sh
-    #     ./misc/clang-tidy.sh
+    # godot-cpp ships no default API and aborts without `api_version` or
+    # `custom_api_file`. The project's custom dump is the only one declaring
+    # CSharpScript, which hfsm2/src/state_config.cpp casts to under IF_MONO.
+    # The root SConstruct carries the same defaults, keep them in sync.
     - name: Build Godot Cpp
       shell: sh
       env:
         SCONS_CACHE: .scons-cache
         SCONS_CACHE_DIR: .scons-cache
       run: |
-        cd gdextension_dependencies/godot-cpp && scons target=${{ inputs.target }} platform=${{ inputs.platform }} arch=${{ inputs.arch }} generate_bindings=yes ${{ inputs.sconsflags }} optimize=speed
+        cd gdextension_dependencies/godot-cpp && scons target=${{ inputs.target }} platform=${{ inputs.platform }} arch=${{ inputs.arch }} generate_bindings=yes custom_api_file=../extension_api.4.3.dev.json build_profile=../../build_profile.json ${{ inputs.ndk_version != '' && format('ndk_version={0}', inputs.ndk_version) || '' }} ${{ inputs.sconsflags }} optimize=speed
     - name: Build HFSM2
       shell: sh
       env:
         SCONS_CACHE: .scons-cache
         SCONS_CACHE_DIR: .scons-cache
       run: |
-        python build.py target=${{ inputs.target }} platform=${{ inputs.platform }} arch=${{ inputs.arch }} generate_bindings=no ${{ inputs.sconsflags }} optimize=speed
+        python build.py target=${{ inputs.target }} platform=${{ inputs.platform }} arch=${{ inputs.arch }} generate_bindings=no ${{ inputs.ndk_version != '' && format('ndk_version={0}', inputs.ndk_version) || '' }} ${{ inputs.sconsflags }} optimize=speed

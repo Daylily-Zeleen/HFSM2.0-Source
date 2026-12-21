@@ -135,7 +135,7 @@ void HFSM::_bind_methods() {
 	//  信号
 	const auto PropertyInfoState = [](const String &p_name = "state") {
 		return PropertyInfo(Variant::OBJECT, p_name, PROPERTY_HINT_NONE, "",
-							PROPERTY_USAGE_DEFAULT, State::get_class_static());
+				PROPERTY_USAGE_DEFAULT, State::get_class_static());
 	};
 	ADD_SIGNAL(MethodInfo("updated", PropertyInfoState(), PropertyInfo(Variant::FLOAT, "delta")));
 	ADD_SIGNAL(MethodInfo("physic_updated", PropertyInfoState(), PropertyInfo(Variant::FLOAT, "delta")));
@@ -319,7 +319,7 @@ void HFSM::_notification(int p_what) {
 			}
 
 			process_internal(get_process_delta_time(),
-							 update_type == UPDATE_TYPE_IDLE);
+					update_type == UPDATE_TYPE_IDLE);
 		} break;
 		case NOTIFICATION_INTERNAL_PHYSICS_PROCESS: {
 			if (!is_active()) {
@@ -327,8 +327,8 @@ void HFSM::_notification(int p_what) {
 			}
 
 			physics_process_internal(get_physics_process_delta_time(),
-									 update_type == UPDATE_TYPE_PHYSICS ||
-											 update_type == UPDATE_TYPE_IDLE_AND_PHYSICS);
+					update_type == UPDATE_TYPE_PHYSICS ||
+							update_type == UPDATE_TYPE_IDLE_AND_PHYSICS);
 		} break;
 #if defined(DEBUG_ENABLED) && defined(TOOLS_ENABLED)
 		case NOTIFICATION_ENTER_TREE: {

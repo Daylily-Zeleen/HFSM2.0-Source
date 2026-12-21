@@ -8,26 +8,24 @@ concurrency:
 jobs:
   static-checks:
     name: Format (clang-format, black format, file format)
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      # Azure repositories are not reliable, we need to prevent Azure giving us packages.
-      - name: Make apt sources.list use the default Ubuntu repositories
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/*
-          sudo cp -f misc/ci/sources.list /etc/apt/sources.list
-          wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-          sudo apt-add-repository "deb http://apt.llvm.org/focal/ llvm-toolchain-focal-15 main"
-          sudo apt-get update
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
 
+      # dos2unix/recode/perl are needed by file_format.sh.
       - name: Install dependencies
         run: |
-          sudo apt-get install -qq dos2unix recode clang-format-15 libxml2-utils python3-pip moreutils
-          sudo update-alternatives --remove-all clang-format || true
-          sudo update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-15 100
-          sudo pip3 install black==22.3.0 pygments pytest==7.1.2 mypy==0.971
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dos2unix recode perl
+          # Pinned to match how the sources are formatted; keep in sync with .clang-format.
+          python -m pip install --upgrade pip
+          python -m pip install clang-format==15.0.7 black==26.12.0 mypy==2.5.0
 
       - name: File formatting checks (file_format.sh)
         run: |

@@ -78,7 +78,8 @@ def main():
 
     # Copy dynamic library.
     dst_dir = path_join(plugin_dir, "bin")
-    if platform != "macos":
+    # iOS links straight into the plugin's bin dir, so `./bin` may not exist.
+    if platform != "macos" and os.path.isdir(bin_dir):
         for f in os.listdir(bin_dir):
             for suffix in dynamic_lib_suffixs:
                 if not f.endswith(suffix):
@@ -104,8 +105,9 @@ def main():
         shutil.rmtree(dist_dir)
     shutil.copytree("demo/addons/", dist_dir)
 
-    # Zip files.
-    zip_file_path = "bin\com.daylily_zeleen.hfsm2.zip"
+    # Zip files. iOS never creates `./bin`, so make sure it exists.
+    os.makedirs(bin_dir, exist_ok=True)
+    zip_file_path = path_join(bin_dir, "com.daylily_zeleen.hfsm2.zip")
     if os.path.exists(zip_file_path):
         os.remove(zip_file_path)
     zip_file = zipfile.ZipFile(zip_file_path, "w")

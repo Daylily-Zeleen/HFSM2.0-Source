@@ -129,8 +129,8 @@ bool Utils::is_script_instance_type_valid(const Ref<Script> &p_script, const Str
 	// Strictly type match.
 	auto instance_base_type = p_script->get_instance_base_type();
 	if (instance_base_type == State::get_class_static() ||
-		ClassDB::is_parent_class(instance_base_type,
-								 State::get_class_static())) {
+			ClassDB::is_parent_class(instance_base_type,
+					State::get_class_static())) {
 		return true;
 	}
 
@@ -334,7 +334,7 @@ void StateConfig::set_state_script(const Ref<Script> &p_script) {
 		})
 
 		script_valid = Utils::is_script_instance_type_valid(state_script, State::get_class_static(),
-															[]() -> const LocalVector<StringName> & {
+				[]() -> const LocalVector<StringName> & {
 																static const LocalVector<StringName> methods =  { "_initialize", "_enter", "_update", "_physics_update", "_exit" };
 																return methods; });
 

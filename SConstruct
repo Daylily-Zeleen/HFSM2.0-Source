@@ -2,9 +2,19 @@
 import os
 import sys
 
-
 # from build import generate_singleton_helper
-env = SConscript("gdextension_dependencies/godot-cpp/SConstruct", {"custom_api_file": "./gdextension_dependencies/extension_api.4.3.dev.json"})
+
+# godot-cpp no longer bundles a default API and aborts unless `api_version` or
+# `custom_api_file` is given. A SConscript's exported variables are not read for
+# `custom_api_file`, so the default has to be injected through ARGUMENTS.
+# The custom dump is used because it is the only one declaring CSharpScript,
+# which hfsm2/src/state_config.cpp casts to under IF_MONO.
+if "custom_api_file" not in ARGUMENTS and "api_version" not in ARGUMENTS:
+    ARGUMENTS["custom_api_file"] = "gdextension_dependencies/extension_api.4.3.dev.json"
+if "build_profile" not in ARGUMENTS:
+    ARGUMENTS["build_profile"] = "build_profile.json"
+
+env = SConscript("gdextension_dependencies/godot-cpp/SConstruct")
 
 lib_name = "libhfsm2"
 
