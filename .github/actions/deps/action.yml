@@ -24,5 +24,8 @@ runs:
       shell: bash
       run: |
         python -c "import sys; print(sys.version)"
-        python -m pip install scons==4.4.0
+        # 4.10.1 is the first release that finds Visual Studio 18 (the
+        # windows-2025-vs2026 image); older ones silently fall back to MinGW,
+        # which cannot cross-compile and yields 64-bit code for arch=x86_32.
+        python -m pip install scons==4.10.1
         scons --version
