@@ -108,10 +108,8 @@ void State::initialize() {
 void State::enter() {
 	if (GDVIRTUAL_IS_OVERRIDDEN(_enter)) {
 		GDVIRTUAL_CALL(_enter);
-	}
-
-	if (has_method(SNAME("_entry"))) {
-		WARN_PRINT_ONCE("HFSM: '_entry()' is deprecated, please override '_entry()' instead.");
+	} else if (has_method(SNAME("_entry"))) {
+		WARN_PRINT_ONCE("HFSM: '_entry()' is deprecated, please override '_enter()' instead.");
 		call(SNAME("_entry"));
 	}
 }
